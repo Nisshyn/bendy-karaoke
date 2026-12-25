@@ -1,0 +1,73 @@
+name: release
+# Gets the parts from where they come from, builds the module out of source/, checks that all of it is exactly what was tested, and puts it into one zip
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        default: '1.0'
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put it together
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -yq gcc-mingw-w64-x86-64 zip
+          mkdir -p w z/garrysmod/lua/bin/fhwords z/licences z/source
+          B=$PWD/z/garrysmod/lua/bin
+          cd w
+          M=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+          EN=sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8
+          RU=sherpa-onnx-nemo-ctc-giga-am-v3-russian-2025-12-16
+          curl -sSfL "$M/$EN.tar.bz2" | tar xj
+          curl -sSfL "$M/$RU.tar.bz2" | tar xj
+          mv $EN/model.int8.onnx $B/fhwords/en.onnx
+          mv $EN/tokens.txt $B/fhwords/en.txt
+          mv $RU/model.int8.onnx $B/fhwords/ru.onnx
+          mv $RU/tokens.txt $B/fhwords/ru.txt
+          cp $RU/LICENSE ../z/licences/gigaam.txt
+          pip download -q sherpa-onnx-core==2.0.4 --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 -d .
+          unzip -qjo sherpa_onnx_core-2.0.4-*.whl '*/onnxruntime.dll' -d $B/fhwords
+          O=https://raw.githubusercontent.com/microsoft/onnxruntime/v1.28.0
+          curl -sSfL "$O/LICENSE" -o ../z/licences/onnxruntime.txt
+          for f in onnxruntime_c_api.h onnxruntime_ep_c_api.h onnxruntime_error_code.h; do
+            curl -sSfL "$O/include/onnxruntime/core/session/$f" -o ../source/$f
+          done
+          curl -sSfL https://github.com/Nisshyn/aizen-voices/releases/download/v1.1/Aizen_Voices.zip -o a.zip
+          unzip -qo a.zip -d a
+          cp a/garrysmod/lua/bin/*.dll $B/
+          cp a/source/Opus_license.txt ../z/licences/opus.txt
+          cp a/source/fhvoice.c ../z/source/
+          cd ../source
+          x86_64-w64-mingw32-gcc-win32 -O3 -ffast-math -Wall -Wextra -shared -s -static -Wl,--no-insert-timestamp -o gmsv_fhwords_win64.dll fhwords.c
+          cp gmsv_fhwords_win64.dll $B/
+          cp fhwords.c core.h ../z/source/
+          cd ..
+          cp zip/INSTALL.bat zip/READ_ME.txt z/
+          cp zip/LICENCES.txt z/licences/
+          sed -i 's/\r*$/\r/' z/INSTALL.bat z/READ_ME.txt z/licences/LICENCES.txt
+          sed -i '1s/^/\xef\xbb\xbf/' z/READ_ME.txt
+          cd $B
+          sha256sum -c - <<'S'
+          ba873145ea2ecc8bac6325a1179b61a09f2cd1c63565d241922753eb8ed2fad6  gmsv_fhwords_win64.dll
+          0da9d61869557b0dc4a16e7cd5d0637ef3dfa13092bda13f5898efe2a0589771  gmsv_fhvoice_win64.dll
+          9f290ecc8e02a5ab918d038db267a7ced4dcb29f9f135b5fb662c17953394e3a  gmsv_fhvoice_win32.dll
+          7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25  fhwords/onnxruntime.dll
+          9177a9146cf32ee0cc8152276ef95116f312018d316be37ccf57f7efea81fc1a  fhwords/en.onnx
+          450e56bd2f036fe5b6aa821865838cc5aa9d8b0106134ce9a9ba0664abe6cd10  fhwords/en.txt
+          f86ebfa0429ced91be6054fc344827e9c6c2572f3c318416cd974b06f66437ec  fhwords/ru.onnx
+          17cc514451bcceac9c280068c71502f8448f99e9fb1456b8d0761651fd0392f2  fhwords/ru.txt
+          S
+          cd $GITHUB_WORKSPACE/z
+          zip -qr ../Bendy_Karaoke.zip .
+          ls -la ..
+      - name: Release it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "Lets Bendy understand the words you sing on karaoke night. Only the person who hosts needs this." "" "Unzip it, close Garry's Mod and start INSTALL.bat. To check it, type fh_bendy_status in the console while you host." "" "Нужно только тому, кто хостит. Распакуй, закрой Garry's Mod и запусти INSTALL.bat. Проверка: напиши fh_bendy_status в консоль, когда хостишь." > notes.md
+          gh release create "v${{ inputs.version }}" Bendy_Karaoke.zip --title "Bendy Karaoke ${{ inputs.version }}" --notes-file notes.md
