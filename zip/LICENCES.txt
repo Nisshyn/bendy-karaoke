@@ -1,0 +1,14 @@
+fhwords\onnxruntime.dll
+  ONNX Runtime 1.28 by Microsoft, MIT licence (onnxruntime.txt), https://github.com/microsoft/onnxruntime
+
+fhwords\en.onnx, en.txt
+  parakeet-tdt_ctc-110m by NVIDIA, https://huggingface.co/nvidia/parakeet-tdt_ctc-110m
+  licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changes: only the CTC part, converted to ONNX and made smaller (int8) by sherpa-onnx, https://github.com/k2-fsa/sherpa-onnx
+
+fhwords\ru.onnx, ru.txt
+  GigaAM v3 CTC by the GigaChat team, MIT licence (gigaam.txt), https://github.com/salute-developers/GigaAM
+  Converted to ONNX and made smaller (int8) by sherpa-onnx
+
+gmsv_fhvoice_win32.dll, gmsv_fhvoice_win64.dll
+  Contain the Opus codec (opus.txt), https://opus-codec.org
