@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        default: '1.0'
+        default: '1.1'
 permissions:
   contents: write
 jobs:
@@ -37,7 +37,7 @@ jobs:
           for f in onnxruntime_c_api.h onnxruntime_ep_c_api.h onnxruntime_error_code.h; do
             curl -sSfL "$O/include/onnxruntime/core/session/$f" -o ../source/$f
           done
-          curl -sSfL https://github.com/Nisshyn/aizen-voices/releases/download/v1.1/Aizen_Voices.zip -o a.zip
+          curl -sSfL https://github.com/Nisshyn/aizen-voices/releases/download/v1.2/Aizen_Voices.zip -o a.zip
           unzip -qo a.zip -d a
           cp a/garrysmod/lua/bin/*.dll $B/
           cp a/source/Opus_license.txt ../z/licences/opus.txt
@@ -54,8 +54,8 @@ jobs:
           cd $B
           sha256sum -c - <<'S'
           ba873145ea2ecc8bac6325a1179b61a09f2cd1c63565d241922753eb8ed2fad6  gmsv_fhwords_win64.dll
-          0da9d61869557b0dc4a16e7cd5d0637ef3dfa13092bda13f5898efe2a0589771  gmsv_fhvoice_win64.dll
-          9f290ecc8e02a5ab918d038db267a7ced4dcb29f9f135b5fb662c17953394e3a  gmsv_fhvoice_win32.dll
+          b7f4a6dca556ee6d5e9087b4dacd7bc74af5036963546e66137d447f986e18bc  gmsv_fhvoice_win64.dll
+          6f53db3452a488ae0f0f748ec200788768c91274d90dec9fb5abc07681390048  gmsv_fhvoice_win32.dll
           7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25  fhwords/onnxruntime.dll
           9177a9146cf32ee0cc8152276ef95116f312018d316be37ccf57f7efea81fc1a  fhwords/en.onnx
           450e56bd2f036fe5b6aa821865838cc5aa9d8b0106134ce9a9ba0664abe6cd10  fhwords/en.txt
@@ -69,5 +69,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          printf '%s\n' "Lets Bendy understand the words you sing on karaoke night. Only the person who hosts needs this." "" "Unzip it, close Garry's Mod and start INSTALL.bat. To check it, type fh_bendy_status in the console while you host." "" "Нужно только тому, кто хостит. Распакуй, закрой Garry's Mod и запусти INSTALL.bat. Проверка: напиши fh_bendy_status в консоль, когда хостишь." > notes.md
+          printf '%s\n' "The voice files in it don't depend on the version of Garry's Mod any more. INSTALL.bat finds the game more reliably, can put the texts of the songs in place and says what's wrong." "" "Lets Bendy understand the words you sing on karaoke night. Only the person who hosts needs this. Unzip it, close Garry's Mod and start INSTALL.bat. When you host the chat tells you whether it works." "" "Файлы голоса больше не зависят от версии Garry's Mod. INSTALL.bat надёжнее находит игру, сам кладёт тексты песен на место и пишет, что не так." "" "Нужно только тому, кто хостит. Распакуй, закрой Garry's Mod и запусти INSTALL.bat. Когда хостишь, в чате будет написано, работает ли это." > notes.md
           gh release create "v${{ inputs.version }}" Bendy_Karaoke.zip --title "Bendy Karaoke ${{ inputs.version }}" --notes-file notes.md
